@@ -510,5 +510,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-[executed on device: Z (c7320ae1-9a22-493d-9666-93d1ada563ea)]
