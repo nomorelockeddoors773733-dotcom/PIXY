@@ -1,0 +1,4 @@
+numpy>=1.26,<3
+opencv-python>=4.8
+
+[executed on device: Z (c7320ae1-9a22-493d-9666-93d1ada563ea)]
