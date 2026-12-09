@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' blob: mediastream:; img-src 'self' blob:">
+  <title>PIXY Control</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot" id="conn"></span> PIXY Control</div>
+    <div class="modes" id="modes" role="radiogroup" aria-label="Camera mode">
+      <button data-mode="standard">Standard</button>
+      <button data-mode="tracking">Tracking</button>
+      <button data-mode="privacy">Privacy</button>
+      <button data-mode="security">Security</button>
+      <button data-mode="friendly">Friendly</button>
+      <button data-mode="vulgar">Vulgar</button>
+    </div>
+    <div class="mode-note" id="modeNote"></div>
+  </header>
+
+  <div class="diag" id="diag" hidden></div>
+
+  <main>
+    <section class="ptz">
+      <div class="ptz-top">
+        <div class="stage">
+          <video id="preview" autoplay muted playsinline hidden></video>
+          <img id="blurPreview" alt="Virtual camera preview" hidden>
+          <div class="source" id="previewSource" hidden>
+            <button data-src="original" class="on">Original</button>
+            <button data-src="blur">Virtual</button>
+          </div>
+          <div class="stage-empty" id="stageEmpty">Preview off</div>
+          <div class="preview-status" id="previewStatus" hidden></div>
+          <button class="ghost preview-btn" id="previewBtn">Turn preview on</button>
+        </div>
+
+        <div class="ptz-side">
+          <div class="joy" id="joy" tabindex="-1" aria-label="Pan/tilt joystick">
+            <div class="ring"></div>
+            <div class="knob" id="knob"></div>
+          </div>
+          <label class="grow">Zoom <span id="zoomVal">1.0×</span>
+            <input type="range" id="zoom" min="100" max="150" step="1">
+          </label>
+          <p class="sub zoom-note" id="zoomNote" hidden></p>
+          <label class="grow">Max speed <span id="speedVal">60°/s</span>
+            <input type="range" id="speed" min="10" max="240" step="5" value="60">
+          </label>
+          <div class="pos">
+            <div>Pan <b id="panVal">–</b> · Tilt <b id="tiltVal">–</b></div>
+            <button id="center">Center <kbd>C</kbd></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="map" id="map" title="Click to point">
+        <div class="map-home"></div>
+        <div class="map-dot" id="mapDot"></div>
+      </div>
+
+      <div class="presets" id="presets"></div>
+      <p class="hint">Arrow keys or WASD move · <kbd>Shift</kbd> fast · <kbd>Q</kbd>/<kbd>E</kbd> or mouse wheel: zoom · <kbd>1</kbd>–<kbd>4</kbd> preset · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> save · <kbd>T</kbd> tracking · <kbd>P</kbd> privacy</p>
+    </section>
+
+    <section class="side">
+      <nav class="tabs" id="tabs" role="tablist">
+        <button role="tab" data-tab="camera">Camera</button>
+        <button role="tab" data-tab="imagem">Image</button>
+        <button role="tab" data-tab="virtual">Virtual</button>
+        <button role="tab" data-tab="chat">Chat</button>
+        <button role="tab" data-tab="app">App</button>
+      </nav>
+
+      <div class="tab-panel" data-panel="camera" role="tabpanel">
+      <div class="field">
+        <span>Connected cameras</span>
+        <ul class="cams" id="cams"></ul>
+      </div>
+
+      <h2>Camera</h2>
+      <label class="toggle"><input type="checkbox" id="gestureApp"><span>App hand gestures</span></label>
+      <div class="field">
+        <span>Motion training <small>(approval per attempt)</small></span>
+        <div class="chat-actions">
+          <button type="button" id="trainNodNo">Train nod NO</button>
+          <button type="button" id="stopTraining">Stop training</button>
+          <button type="button" id="approveTraining">Approve attempt</button>
+        </div>
+      </div>
+      <p class="sub" id="gestureStatus">Open palm stop · Fist privacy · Pointing tracking · Thumb up line · Victory snapshot · ILoveYou friendly · Pinch / Spread zoom · swipes pan/tilt</p>
+      <div id="vendorSection">
+      <p class="sub off-note" id="vendorNote" hidden>Only supported cameras (manufacturer controls).</p>
+      <div class="field">
+        <span>Tracking target</span>
+        <select id="target">
+          <option value="auto">Automatic</option>
+          <option value="face">Face</option>
+          <option value="upper-body">Upper body</option>
+        </select>
+      </div>
+      <label class="toggle"><input type="checkbox" id="gesture"><span>Gesture control</span></label>
+      <label class="toggle"><input type="checkbox" id="rotate180"><span>Rotate image 180°</span></label>
+      <label class="toggle"><input type="checkbox" id="hflip"><span>Flip horizontally</span></label>
+      <label class="toggle"><input type="checkbox" id="vflip"><span>Flip vertically</span></label>
+      <label class="toggle"><input type="checkbox" id="autorotate"><span>Automatically correct if the camera is mounted upside down</span></label>
+      <p class="sub">Uses the camera sensor and rotates only when the camera is actually upside down (ceiling or mount). To rotate the image while the camera is upright, use "Rotate image 180°".</p>
+      <div class="field">
+        <span>Audio</span>
+        <select id="audio">
+          <option value="nc">Noise cancellation</option>
+          <option value="live">Live</option>
+          <option value="original">Original</option>
+        </select>
+      </div>
+      <div class="field">
+        <span>Auto-privacy <small>(experimental)</small></span>
+        <select id="privacyDelay">
+          <option value="0">Never</option>
+          <option value="10">10 s</option>
+          <option value="60">1 min</option>
+          <option value="300">5 min</option>
+          <option value="900">15 min</option>
+        </select>
+      </div>
+      </div>
+
+      </div>
+
+      <div class="tab-panel" data-panel="imagem" role="tabpanel">
+      <h2>Video</h2>
+      <div class="field">
+        <span>Resolution</span>
+        <select id="videoRes"></select>
+      </div>
+      <div class="field">
+        <span>FPS</span>
+        <select id="videoFps"></select>
+      </div>
+      <p class="sub" id="videoNote"></p>
+
+      <h2>Image <button class="link" id="resetImage">restore defaults</button></h2>
+      <div id="image"></div>
+      </div>
+
+      <div class="tab-panel" data-panel="virtual" role="tabpanel">
+      <h2>Virtual camera</h2>
+      <label class="toggle"><input type="checkbox" id="blur"><span>Blur background</span></label>
+      <p class="sub" id="blurStatus">Starting virtual camera…</p>
+      <div class="slider">
+        <div class="lbl"><span>Blur strength</span><b id="blurAmountVal"></b></div>
+        <input type="range" id="blurAmount" min="2" max="60" step="1">
+      </div>
+      <div class="slider">
+        <div class="lbl"><span>Crop</span><b id="blurEdgeVal"></b></div>
+        <input type="range" id="blurEdge" min="0.2" max="0.85" step="0.05">
+        <div class="lbl hint-row"><small>includes more surroundings</small><small>tighter around you</small></div>
+      </div>
+
+      <h2>Privacy mode</h2>
+      <label class="toggle"><input type="checkbox" id="privImgOn"><span>Show an image in the virtual camera</span></label>
+      <div class="priv-thumb" id="privThumb"><img id="privImg" alt="Privacy image" hidden><span id="privDefault">Camera paused (default)</span></div>
+      <div class="priv-actions">
+        <button id="privChoose">Choose image…</button>
+        <button class="link" id="privClear" hidden>Use default</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="privHold"><span>Wait for the camera to come online before capturing the image</span></label>
+      <div class="field">
+        <span>Wait time</span>
+        <select id="privHoldSec">
+          <option value="1">1 s</option>
+          <option value="2">2 s (recommended)</option>
+          <option value="3">3 s</option>
+          <option value="5">5 s</option>
+        </select>
+      </div>
+      <p class="sub">Applies to apps using the virtual camera. Apps using PIXY directly will continue to see black (the lens retracts).</p>
+
+      </div>
+
+      <div class="tab-panel" data-panel="chat" role="tabpanel">
+      <h2>Talk to PIXY <span class="chat-who" id="chatWho">looking…</span></h2>
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatText" type="text" autocomplete="off" placeholder="Ask PIXY something…">
+        <button type="submit" id="chatSend">Send</button>
+      </form>
+      <div class="chat-actions">
+        <button type="button" id="chatMic">Talk</button>
+        <label class="toggle"><input type="checkbox" id="chatListen"><span>Always listen</span></label>
+        <button type="button" class="link" id="chatClear">clear chat</button>
+      </div>
+      <p class="sub" id="chatStatus">Local model · Pixi Reader voice</p>
+
+      <h2>Memory <button type="button" class="link" id="memoryRefresh">refresh</button></h2>
+      <div class="memory-list" id="memoryList"></div>
+      <form class="chat-form" id="memoryForm">
+        <input id="memoryText" type="text" autocomplete="off" placeholder="Something PIXY should remember…">
+        <button type="submit">Save</button>
+      </form>
+      <p class="sub">Saved on this computer in <code>~/.config/pixy-control/memory.json</code> and kept across restarts.</p>
+      </div>
+
+      <div class="tab-panel" data-panel="app" role="tabpanel">
+      <h2>General</h2>
+      <label class="toggle"><input type="checkbox" id="autostart"><span>Start with system (in the system tray)</span></label>
+
+      <h2>Global shortcuts</h2>
+      <div id="shortcuts" class="shortcuts"></div>
+      <p class="sub">Work while the app is in the system tray. Click and press a key combination; Esc cancels, Backspace removes it.</p>
+
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="security-scan.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
